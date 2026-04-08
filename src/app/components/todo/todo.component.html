@@ -1,0 +1,349 @@
+<section class="todo-page">
+	<div class="todo-shell">
+		<div class="toast-wrapper" *ngIf="showSuccessToast">
+			<div class="success-toast">{{ successMessage }}</div>
+		</div>
+
+		<div class="todo-hero">
+			<div>
+				<h1>Todo List</h1>
+				<p>Review your task items, narrow the list with dashboard-style filters, and switch between card and list views.</p>
+			</div>
+		</div>
+
+		<div class="filter-toolbar">
+			<div class="filter-bar">
+				<label class="filter-field">
+					<span>Filter</span>
+					<select [ngModel]="filterKey" (ngModelChange)="onFilterKeyChange($event)">
+						<option *ngFor="let option of filterOptions" [value]="option.value">{{ option.label }}</option>
+					</select>
+				</label>
+
+				<label class="filter-field">
+					<span>Status</span>
+					<select [ngModel]="statusFilter" (ngModelChange)="onStatusFilterChange($event)">
+						<option *ngFor="let option of statusOptions" [value]="option.value">{{ option.label }}</option>
+					</select>
+				</label>
+
+				<label class="filter-field">
+					<span>Priority</span>
+					<select [ngModel]="priorityFilter" (ngModelChange)="onPriorityFilterChange($event)">
+						<option *ngFor="let option of priorityOptions" [value]="option.value">{{ option.label }}</option>
+					</select>
+				</label>
+			</div>
+
+			<div class="view-switch filter-view-switch" role="tablist" aria-label="Todo view mode">
+				<div class="view-menu" [class.is-open]="isCardModeMenuOpen" (click)="$event.stopPropagation()">
+					<button
+						class="summary-tab view-tab"
+						type="button"
+						[class.active]="viewMode === 'card'"
+						data-tooltip="Interactive Cards"
+						(click)="toggleCardModeMenu($event)"
+						aria-label="Interactive card view options">
+						<span class="view-tab-icon" aria-hidden="true">
+							<svg viewBox="0 0 24 24" focusable="false">
+								<path d="M3 5.5A2.5 2.5 0 0 1 5.5 3h4A2.5 2.5 0 0 1 12 5.5v4A2.5 2.5 0 0 1 9.5 12h-4A2.5 2.5 0 0 1 3 9.5zm9 0A2.5 2.5 0 0 1 14.5 3h4A2.5 2.5 0 0 1 21 5.5v4a2.5 2.5 0 0 1-2.5 2.5h-4A2.5 2.5 0 0 1 12 9.5zm-9 9A2.5 2.5 0 0 1 5.5 12h4a2.5 2.5 0 0 1 2.5 2.5v4A2.5 2.5 0 0 1 9.5 21h-4A2.5 2.5 0 0 1 3 18.5zm9.75-1.75a.75.75 0 0 1 1.5 0v1.5h1.5a.75.75 0 0 1 0 1.5h-1.5v1.5a.75.75 0 0 1-1.5 0v-1.5h-1.5a.75.75 0 0 1 0-1.5h1.5z"/>
+							</svg>
+						</span>
+					</button>
+
+					<div class="view-menu-panel" *ngIf="isCardModeMenuOpen">
+						<button type="button" class="view-menu-option" [class.active]="cardGroupMode === 'status'" (click)="setCardGroupMode('status')">Status</button>
+						<button type="button" class="view-menu-option" [class.active]="cardGroupMode === 'priority'" (click)="setCardGroupMode('priority')">Priority</button>
+					</div>
+				</div>
+
+				<button
+					class="summary-tab view-tab"
+					type="button"
+					[class.active]="viewMode === 'list'"
+					(click)="setViewMode('list')"
+					data-tooltip="List View"
+					aria-label="List view">
+					<span class="view-tab-icon" aria-hidden="true">
+						<svg viewBox="0 0 24 24" focusable="false">
+							<path d="M4 6.75A1.75 1.75 0 1 1 7.5 6.75 1.75 1.75 0 0 1 4 6.75m5 .75a.75.75 0 0 1 0-1.5h10a.75.75 0 0 1 0 1.5zm0 5.25a.75.75 0 0 1 0-1.5h10a.75.75 0 0 1 0 1.5zm0 5.25a.75.75 0 0 1 0-1.5h10a.75.75 0 0 1 0 1.5zM4 12a1.75 1.75 0 1 1 3.5 0A1.75 1.75 0 0 1 4 12m0 5.25a1.75 1.75 0 1 1 3.5 0 1.75 1.75 0 0 1-3.5 0"/>
+						</svg>
+					</span>
+				</button>
+			</div>
+		</div>
+
+		<div class="state-card loading-state" *ngIf="isLoading">Loading todo list...</div>
+		<div class="state-card error-state" *ngIf="!isLoading && errorMessage">{{ errorMessage }}</div>
+		<div class="state-card empty-state" *ngIf="!isLoading && !errorMessage && getFilteredTodos().length === 0">No todo items found for the selected filters.</div>
+
+		<div class="board-pagination-toolbar" *ngIf="!isLoading && !errorMessage && getFilteredTodos().length > 0 && viewMode === 'card'">
+			<label class="board-page-size-field">
+				<span>Show</span>
+				<select [ngModel]="boardPageSize" (ngModelChange)="onBoardPageSizeChange($event)">
+					<option *ngFor="let option of boardPageSizeOptions" [value]="option">{{ option }}</option>
+				</select>
+			</label>
+			<span class="board-pagination-summary">Page {{ currentBoardPage }} of {{ getTotalBoardPages() }}</span>
+		</div>
+
+		<div class="board-shell" cdkDropListGroup *ngIf="!isLoading && !errorMessage && getFilteredTodos().length > 0 && viewMode === 'card'">
+			<section
+				class="board-column"
+				*ngFor="let column of getBoardColumns()">
+				<header class="board-column-header">
+					<div>
+						<h2>{{ column.label }}</h2>
+						<span>{{ column.todos.length }} tasks</span>
+					</div>
+				</header>
+
+				<div
+					class="board-column-body"
+					[class.compact-column]="isCompactColumn(column)"
+					cdkDropList
+					[id]="getDropListId(column.key)"
+					[cdkDropListData]="column.todos"
+					[cdkDropListConnectedTo]="getConnectedDropLists()"
+					(cdkDropListDropped)="onBoardDrop($event, column.key)">
+					<article
+						class="todo-card"
+						*ngFor="let todo of column.todos; trackBy: trackByTodoId"
+						cdkDrag
+						[cdkDragData]="todo"
+						[ngClass]="'compact-card'"
+						[class.is-updating]="isUpdating(todo.toDoItemId)"
+						[cdkDragDisabled]="isUpdating(todo.toDoItemId)">
+						<div class="todo-card-header-row">
+							<h3>{{ todo.title }}</h3>
+							<div class="todo-card-actions">
+								<button
+									type="button"
+									class="icon-button compact-info-button edit-button"
+									aria-label="Edit task"
+									(click)="openTaskEditor(todo, $event)"
+									(mousedown)="$event.stopPropagation()">
+									<svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+										<path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75zM20.71 7.04a1.003 1.003 0 0 0 0-1.42L18.37 3.29a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75z"/>
+									</svg>
+								</button>
+								<button
+									type="button"
+									class="info-button compact-info-button"
+									aria-label="View task details"
+									(click)="openTaskDetails(todo, $event)"
+									(mousedown)="$event.stopPropagation()">
+									<span>i</span>
+								</button>
+							</div>
+						</div>
+					</article>
+
+					<div class="board-empty" *ngIf="column.todos.length === 0">Drop a task here</div>
+				</div>
+			</section>
+		</div>
+
+		<div class="board-pagination-toolbar board-pagination-footer" *ngIf="!isLoading && !errorMessage && getFilteredTodos().length > boardPageSize && viewMode === 'card'">
+			<button
+				type="button"
+				class="pagination-button pagination-nav-button"
+				(click)="goToPreviousBoardPage()"
+				[disabled]="currentBoardPage === 1">
+				Previous
+			</button>
+
+			<div class="pagination-pages">
+				<button
+					*ngFor="let page of getVisibleBoardPages()"
+					type="button"
+					class="pagination-button"
+					[class.active]="page === currentBoardPage"
+					(click)="goToBoardPage(page)">
+					{{ page }}
+				</button>
+			</div>
+
+			<button
+				type="button"
+				class="pagination-button pagination-nav-button"
+				(click)="goToNextBoardPage()"
+				[disabled]="currentBoardPage === getTotalBoardPages()">
+				Next
+			</button>
+		</div>
+
+		<div class="todo-list-shell" *ngIf="!isLoading && !errorMessage && getFilteredTodos().length > 0 && viewMode === 'list'">
+			<div class="todo-list-header todo-list-row">
+				<span>Title</span>
+				<span>Status</span>
+				<span>Priority</span>
+				<span>Due Date</span>
+			</div>
+
+			<div class="todo-list-row" *ngFor="let todo of getPaginatedTodos(); trackBy: trackByTodoId">
+				<div class="todo-title-cell">
+					<div class="todo-title-row">
+						<strong>{{ todo.title }}</strong>
+						<button
+							type="button"
+							class="icon-button list-info-button edit-button"
+							aria-label="Edit task"
+							(click)="openTaskEditor(todo, $event)">
+							<svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+								<path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75zM20.71 7.04a1.003 1.003 0 0 0 0-1.42L18.37 3.29a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75z"/>
+							</svg>
+						</button>
+						<button
+							type="button"
+							class="info-button list-info-button"
+							aria-label="View task details"
+							(click)="openTaskDetails(todo, $event)">
+							<span>i</span>
+						</button>
+					</div>
+					<p>{{ todo.description || 'No description available.' }}</p>
+				</div>
+				<select
+					class="table-select"
+					[ngModel]="todo.status"
+					[ngModelOptions]="{ standalone: true }"
+					(change)="onStatusChange(todo, $any($event.target).value)"
+					[disabled]="isUpdating(todo.toDoItemId)">
+					<option *ngFor="let option of editableStatusOptions" [value]="option.value">{{ option.label }}</option>
+				</select>
+				<select
+					class="table-select"
+					[ngModel]="todo.priorityStatus"
+					[ngModelOptions]="{ standalone: true }"
+					(change)="onPriorityChange(todo, $any($event.target).value)"
+					[disabled]="isUpdating(todo.toDoItemId)">
+					<option *ngFor="let option of editablePriorityOptions" [value]="option.value">{{ option.label }}</option>
+				</select>
+				<span class="due-text">{{ getDueLabel(todo) }}</span>
+			</div>
+
+			<div class="todo-list-pagination" *ngIf="getFilteredTodos().length > listPageSize">
+				<button
+					type="button"
+					class="pagination-button pagination-nav-button"
+					(click)="goToPreviousListPage()"
+					[disabled]="currentListPage === 1">
+					Previous
+				</button>
+
+				<div class="pagination-pages">
+					<button
+						*ngFor="let page of getVisibleListPages()"
+						type="button"
+						class="pagination-button"
+						[class.active]="page === currentListPage"
+						(click)="goToListPage(page)">
+						{{ page }}
+					</button>
+				</div>
+
+				<button
+					type="button"
+					class="pagination-button pagination-nav-button"
+					(click)="goToNextListPage()"
+					[disabled]="currentListPage === getTotalListPages()">
+					Next
+				</button>
+			</div>
+		</div>
+
+		<div class="task-modal-backdrop" *ngIf="selectedTodo" (click)="closeTaskDetails()">
+			<section class="task-modal" role="dialog" aria-modal="true" aria-label="Task details" (click)="$event.stopPropagation()">
+				<header class="task-modal-header">
+					<div>
+						<span class="task-modal-eyebrow">Task Details</span>
+						<h2>{{ selectedTodo.title }}</h2>
+					</div>
+					<button type="button" class="task-modal-close" aria-label="Close task details" (click)="closeTaskDetails()">&times;</button>
+				</header>
+
+				<div class="task-modal-grid">
+					<div class="task-modal-field task-modal-field-full">
+						<span>Task Header</span>
+						<strong>{{ selectedTodo.title }}</strong>
+					</div>
+
+					<div class="task-modal-field task-modal-field-full">
+						<span>Description</span>
+						<p>{{ selectedTodo ? getTaskDescription(selectedTodo) : '' }}</p>
+					</div>
+
+					<div class="task-modal-field">
+						<span>Due Date</span>
+						<strong>{{ selectedTodo ? getFullDateLabel(selectedTodo.dueDate) : 'Not available' }}</strong>
+					</div>
+
+					<div class="task-modal-field">
+						<span>Created At</span>
+						<strong>{{ selectedTodo ? getCreatedAtLabel(selectedTodo) : 'Not available' }}</strong>
+					</div>
+
+					<div class="task-modal-field">
+						<span>Priority</span>
+						<div class="task-modal-chip-row">
+							<span class="priority-chip" [ngClass]="getPriorityClass(selectedTodo.priorityStatus)">{{ selectedTodo.priorityStatus | titlecase }}</span>
+						</div>
+					</div>
+
+					<div class="task-modal-field">
+						<span>Status</span>
+						<div class="task-modal-chip-row">
+							<span class="status-chip" [ngClass]="getStatusClass(selectedTodo.status)">{{ selectedTodo.status | titlecase }}</span>
+						</div>
+					</div>
+				</div>
+			</section>
+		</div>
+
+		<div class="task-modal-backdrop" *ngIf="editingTodo" (click)="closeTaskEditor()">
+			<section class="task-modal edit-task-modal" role="dialog" aria-modal="true" aria-label="Edit task" (click)="$event.stopPropagation()">
+				<header class="task-modal-header">
+					<div>
+						<span class="task-modal-eyebrow">Edit Task</span>
+						<h2>{{ editingTodo.title }}</h2>
+					</div>
+					<button type="button" class="task-modal-close" aria-label="Close task editor" (click)="closeTaskEditor()">&times;</button>
+				</header>
+
+				<div class="edit-form-grid">
+					<label class="edit-field edit-field-full">
+						<span>Description</span>
+						<textarea
+							[(ngModel)]="editDescription"
+							[ngModelOptions]="{ standalone: true }"
+							rows="5"
+							placeholder="Enter task description"></textarea>
+					</label>
+
+					<label class="edit-field">
+						<span>Due Date</span>
+						<input
+							type="date"
+							[(ngModel)]="editDueDate"
+							[ngModelOptions]="{ standalone: true }" />
+					</label>
+
+					<div class="edit-field edit-field-readonly">
+						<span>Status</span>
+						<div class="task-modal-chip-row">
+							<span class="status-chip" [ngClass]="getStatusClass(editingTodo.status)">{{ editingTodo.status | titlecase }}</span>
+						</div>
+					</div>
+				</div>
+
+				<div class="edit-modal-actions">
+					<button type="button" class="modal-secondary-button" (click)="closeTaskEditor()">Cancel</button>
+					<button type="button" class="modal-primary-button" (click)="saveTaskEdits()" [disabled]="isUpdating(editingTodo.toDoItemId)">
+						{{ isUpdating(editingTodo.toDoItemId) ? 'Updating...' : 'Edit Task' }}
+					</button>
+				</div>
+			</section>
+		</div>
+	</div>
+</section>

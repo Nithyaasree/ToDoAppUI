@@ -1,0 +1,52 @@
+<header class="topnav">
+  <div class="brand-block">
+    <div class="brand-mark" aria-hidden="true">TD</div>
+    <div class="brand-copy">
+      <span class="brand-title">ToDo Workspace</span>
+      <span class="brand-subtitle">Task planning dashboard</span>
+    </div>
+  </div>
+
+  <div class="user-section">
+    <div class="profile-menu" *ngIf="hasSession" (click)="$event.stopPropagation()">
+      <button
+        class="profile-trigger"
+        type="button"
+        (click)="toggleProfileMenu($event)"
+        [attr.aria-expanded]="isProfileMenuOpen">
+        <span class="profile-avatar">{{ getProfileInitials() }}</span>
+        <span class="profile-summary">
+          <span class="profile-overline">Profile</span>
+          <span class="profile-name">{{ username || 'User' }}</span>
+        </span>
+        <span class="profile-chevron" [class.is-open]="isProfileMenuOpen" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false">
+            <path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z" />
+          </svg>
+        </span>
+      </button>
+
+      <div class="profile-dropdown" *ngIf="isProfileMenuOpen">
+        <div class="dropdown-header">
+          <span class="dropdown-avatar">{{ getProfileInitials() }}</span>
+          <div class="dropdown-header-copy">
+            <span class="dropdown-name">{{ username || 'User' }}</span>
+            <span class="dropdown-email">{{ email || 'No email available' }}</span>
+            <span class="dropdown-session" *ngIf="hasSession">Session active</span>
+          </div>
+        </div>
+
+        <div class="dropdown-divider"></div>
+
+        <div class="dropdown-option dropdown-action" (click)="onLogoutOptionClick($event)">
+          <span class="dropdown-action-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false">
+              <path d="M10.09 15.59 11.5 17l5-5-5-5-1.41 1.41L12.67 11H4v2h8.67zM19 3H9a2 2 0 0 0-2 2v4h2V5h10v14H9v-4H7v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2z" />
+            </svg>
+          </span>
+          <span>Logout</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>

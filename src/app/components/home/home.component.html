@@ -1,0 +1,93 @@
+<div class="content-scroll">
+      <div class="toast-wrapper" *ngIf="showSuccess">
+        <div class="success-toast">{{ successMessage }}</div>
+      </div>
+
+      <section class="hero-section">
+        <div>
+          <h1>Task Dashboard</h1>
+        </div>
+      </section>
+
+      <div class="dashboard-state" *ngIf="isLoading">Loading dashboard information...</div>
+      <div class="dashboard-state dashboard-state-error" *ngIf="!isLoading && dashboardError">{{ dashboardError }}</div>
+
+      <section class="summary-section" *ngIf="!isLoading && !dashboardError">
+        <div class="summary-tabs" role="tablist" aria-label="Task statics filters">
+          <button
+            *ngFor="let tab of summaryTabs"
+            class="summary-tab"
+            type="button"
+            [class.active]="activeSummaryTab === tab.key"
+            (click)="setSummaryTab(tab.key)">
+            {{ tab.label }}
+          </button>
+        </div>
+
+        <div class="summary-grid">
+          <article
+            *ngFor="let card of getSummaryCards()"
+            class="summary-card"
+            [ngClass]="'summary-' + card.tone">
+            <span class="summary-label">{{ card.label }}</span>
+            <strong class="summary-value">{{ card.value }}</strong>
+          </article>
+        </div>
+      </section>
+
+      <section class="task-section" *ngIf="!isLoading && !dashboardError">
+        <div class="section-header">
+          <h2>{{ getTaskSectionTitle() }}</h2>
+        </div>
+        <div class="summary-tabs task-tabs" role="tablist" aria-label="Task filters">
+          <button
+            *ngFor="let tab of taskTabs"
+            class="summary-tab"
+            type="button"
+            [class.active]="activeTaskTab === tab.key"
+            (click)="setTaskTab(tab.key)">
+            {{ tab.label }}
+          </button>
+        </div>
+        <div class="task-gallery-shell">
+          <button *ngIf="showTaskSliderButtons" class="task-slider-button task-slider-button-left" type="button" aria-label="Scroll tasks left" (click)="scrollGallery(taskGallery, -1)">
+            <span aria-hidden="true">&#8249;</span>
+          </button>
+          <div class="task-gallery" #taskGallery>
+            <article class="task-card" *ngFor="let task of getVisibleTasks()" [class.is-expanded]="isTaskExpanded(task.id)">
+              <div class="task-image">
+                <div class="task-header-row">
+                  <span class="task-badge image-badge" [class.day-badge]="task.group === 'weekly'" [ngClass]="getDayBadgeClass(task)">{{ getMetaLabel(task) }}</span>
+                  <span class="task-type image-type" [ngClass]="getToneClass(task)">{{ getGroupLabel(task) }}</span>
+                </div>
+              <div class="task-header-row task-priority-row">
+                <span
+                class="status-badge"
+                [ngClass]="getStatusBadgeClass(task)">
+                {{ task.status | titlecase }}
+                </span>
+                <span
+                class="priority-badge"
+                [ngClass]="getPriorityBadgeClass(task)">
+                {{ task.priority | titlecase }}
+                </span>
+              </div>
+              </div>
+              <div class="task-card-body">
+                <button
+                  class="task-card-title"
+                  type="button"
+                  [attr.aria-expanded]="isTaskExpanded(task.id)"
+                  (click)="toggleTask(task.id)">
+                  {{ task.title }}
+                </button>
+                <p class="task-card-detail">{{ task.description }}</p>
+              </div>
+            </article>
+          </div>
+          <button *ngIf="showTaskSliderButtons" class="task-slider-button task-slider-button-right" type="button" aria-label="Scroll tasks right" (click)="scrollGallery(taskGallery, 1)">
+            <span aria-hidden="true">&#8250;</span>
+          </button>
+        </div>
+      </section>
+</div>

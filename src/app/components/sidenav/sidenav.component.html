@@ -1,0 +1,50 @@
+<aside class="sidebar" [class.collapsed]="isCollapsed">
+  <div class="sidebar-header">
+    <div class="sidebar-brand" *ngIf="!isCollapsed">
+      <span class="sidebar-brand-mark" aria-hidden="true">TD</span>
+      <div class="sidebar-brand-copy">
+        <span class="sidebar-brand-title">TaskFlow</span>
+        <span class="sidebar-brand-subtitle">Workspace</span>
+      </div>
+    </div>
+
+    <button
+      class="toggle-btn"
+      type="button"
+      (click)="toggleSidebar()"
+      [attr.aria-expanded]="!isCollapsed"
+      [attr.aria-label]="isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'">
+      <span class="toggle-btn-frame" aria-hidden="true">
+        <span class="toggle-btn-line"></span>
+        <span class="toggle-btn-line short"></span>
+      </span>
+    </button>
+  </div>
+
+  <nav class="sidebar-nav">
+    <span class="nav-section-label" *ngIf="!isCollapsed">Main menu</span>
+
+    <a
+      *ngFor="let item of navItems"
+      class="nav-item"
+      [routerLink]="item.route"
+      routerLinkActive="is-active"
+      [routerLinkActiveOptions]="{ exact: true }">
+      <span class="nav-icon">{{ item.icon }}</span>
+      <span class="nav-copy" *ngIf="!isCollapsed">
+        <span class="nav-label">{{ item.label }}</span>
+        <span class="nav-description">{{ item.description }}</span>
+      </span>
+    </a>
+  </nav>
+
+  <div class="sidebar-divider" *ngIf="!isCollapsed"></div>
+
+  <div class="sidebar-profile" *ngIf="!isCollapsed">
+    <span class="sidebar-profile-avatar">{{ getProfileInitials() }}</span>
+    <div class="sidebar-profile-copy">
+      <span class="sidebar-profile-name">{{ username }}</span>
+      <span class="sidebar-profile-email">{{ email }}</span>
+    </div>
+  </div>
+</aside>

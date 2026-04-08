@@ -1,0 +1,45 @@
+<div class="login-container">
+  <div class="left-panel">
+    <div class="description-section">
+      <h1 class="app-title">TodoList App</h1>
+      <p class="app-description">Welcome to TodoList, your ultimate task management solution. Organize, prioritize, and track your tasks effortlessly with our modern, intuitive interface. Stay productive and achieve your goals with ease.</p>
+      <ul class="features-list">
+        <li>✅ Easy task creation and management</li>
+        <li>📅 Set deadlines and reminders</li>
+        <li>📊 Track progress with visual indicators</li>
+        <li>🔒 Secure and private</li>
+      </ul>
+    </div>
+  </div>
+  <div class="right-panel">
+    <div class="form-card">
+      <div class="form-header">
+        <div class="lock-icon">🔐</div>
+        <h2 class="form-title">Welcome Back</h2>
+        <p class="form-subtitle">Sign in to your account</p>
+      </div>
+      <form (ngSubmit)="onSubmit(loginForm)" #loginForm="ngForm">
+        <p class="error-text" *ngIf="loginError">{{ loginError }}</p>
+
+        <div class="form-group">
+          <label for="email" class="label">Email Address</label>
+          <input type="email" id="email" name="email" class="input" [(ngModel)]="loginData.email" #email="ngModel" required placeholder="Enter your email address">
+          <div class="validation-error" *ngIf="email.invalid && (email.dirty || email.touched || loginForm.submitted)">
+            A valid email address is required.
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="password" class="label">Password</label>
+          <input type="password" id="password" name="password" class="input" [(ngModel)]="loginData.password" #password="ngModel" required placeholder="Enter your password">
+          <div class="validation-error" *ngIf="password.invalid && (password.dirty || password.touched || loginForm.submitted)">
+            Password is required.
+          </div>
+        </div>
+        <button type="submit" class="button" [disabled]="loginForm.invalid || isSubmitting">
+          {{ isSubmitting ? 'Signing in...' : 'Login' }}
+        </button>
+      </form>
+      <p class="footer-text">Don't have an account? <a routerLink="/register" class="link">Register here</a></p>
+    </div>
+  </div>
+</div> 

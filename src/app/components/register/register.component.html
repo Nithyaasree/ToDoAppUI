@@ -1,0 +1,39 @@
+<div class="register-container">
+  <div class="left-panel">
+    <div class="description-section">
+      <h1 class="app-title">Join TodoList</h1>
+      <p class="app-description">Create your account today and start managing your tasks like a pro. With TodoList, you'll never miss a deadline again. Get organized, stay focused, and achieve more.</p>
+      <ul class="features-list">
+        <li>🚀 Quick and easy registration</li>
+        <li>🎯 Instant access to all features</li>
+        <li>💾 Secure data storage</li>
+        <li>🔄 Sync across devices</li>
+      </ul>
+    </div>
+  </div>
+  <div class="right-panel">
+    <div class="form-card">
+      <div class="form-header">
+        <div class="user-icon">👤</div>
+        <h2 class="form-title">Create Account</h2>
+        <p class="form-subtitle">Join our community today</p>
+      </div>
+      <form (ngSubmit)="onSubmit()" #registerForm="ngForm">
+        <div class="form-group">
+          <label for="username" class="label">Username</label>
+          <input type="text" id="username" name="username" class="input" [(ngModel)]="registerData.username" required placeholder="Enter your username">
+        </div>
+        <div class="form-group">
+          <label for="email" class="label">Email Address</label>
+          <input type="email" id="email" name="email" class="input" [(ngModel)]="registerData.email" required placeholder="Enter your email">
+        </div>
+        <div class="form-group">
+          <label for="password" class="label">Password</label>
+          <input type="password" id="password" name="password" class="input" [(ngModel)]="registerData.password" required placeholder="Enter your password">
+        </div>
+        <button type="submit" class="button" [disabled]="!registerForm.form.valid">Create Account</button>
+      </form>
+      <p class="footer-text">Already have an account? <a routerLink="/login" class="link">Login here</a></p>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,58 @@
+<section class="create-todo-page">
+	<div class="create-todo-shell">
+		<div class="toast-wrapper" *ngIf="showSuccessToast">
+			<div class="success-toast">{{ submitSuccess }}</div>
+		</div>
+
+		<div class="create-todo-intro">
+ 			<h1>New todo list item</h1>
+			<p>Capture the task details, schedule the due date, and submit the item directly to the secured todo API.</p>
+		</div>
+
+		<form class="todo-form-card" [formGroup]="todoForm" (ngSubmit)="onSubmit()">
+			<div class="form-grid">
+				<label class="form-field form-field-wide">
+					<span class="field-label">Title</span>
+					<input type="text" formControlName="title" placeholder="Enter task title" />
+					<span class="field-error" *ngIf="hasError('title')">Title is required.</span>
+				</label>
+
+				<label class="form-field form-field-wide">
+					<span class="field-label">Description</span>
+					<textarea rows="5" formControlName="description" placeholder="Describe the work to be completed"></textarea>
+					<span class="field-error" *ngIf="hasError('description')">Description is required.</span>
+				</label>
+
+				<label class="form-field">
+					<span class="field-label">Status</span>
+					<select formControlName="status">
+						<option *ngFor="let option of statusOptions" [value]="option.value">{{ option.label }}</option>
+					</select>
+				</label>
+
+				<label class="form-field">
+					<span class="field-label">Priority</span>
+					<select formControlName="priorityStatus">
+						<option *ngFor="let option of priorityOptions" [value]="option.value">{{ option.label }}</option>
+					</select>
+				</label>
+
+				<label class="form-field">
+					<span class="field-label">Due date</span>
+					<input type="date" formControlName="dueDate" />
+					<span class="field-error" *ngIf="hasError('dueDate')">Due date is required.</span>
+				</label>
+			</div>
+
+			<div class="form-feedback" *ngIf="submitError">
+				<div class="feedback feedback-error" *ngIf="submitError">{{ submitError }}</div>
+			</div>
+
+			<div class="form-actions">
+				<button type="submit" class="submit-btn" [disabled]="isSubmitting || !currentUserId">
+					{{ isSubmitting ? 'Creating...' : 'Create todo item' }}
+				</button>
+			</div>
+		</form>
+	</div>
+</section>
